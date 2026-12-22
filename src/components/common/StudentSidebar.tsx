@@ -10,6 +10,9 @@ import {
   FlaskConical,
   Sparkles,
   School,
+  Gamepad2,
+  ExternalLink,
+  X,
 } from 'lucide-react';
 import { useApp, StudentNavPage } from '../../context/AppContext';
 
@@ -28,6 +31,10 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({ isOpen, onClose 
     isFacultyPreviewingStudent,
     returnToFacultyConsole,
   } = useApp();
+
+  const gameDialog = React.useRef<HTMLDialogElement>(null);
+  const [showGame, setShowGame] = React.useState(false);
+  const wordhopUrl = 'https://dj1s14.github.io/wordhop/';
 
   const currentClass = classes.find((c) => c.id === currentStudent?.class_id);
   const studentName = currentStudent?.profile?.first_name
@@ -131,6 +138,22 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({ isOpen, onClose 
             </button>
           );
         })}
+        <div className="mt-3 border-t border-slate-700 pt-3">
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            onClick={() => {
+              onClose();
+              setShowGame(true);
+              gameDialog.current?.showModal();
+            }}
+            className="flex w-full items-center gap-3 rounded-lg bg-teal-400/10 px-3 py-2.5 text-sm font-medium text-teal-200 hover:bg-teal-400/20 focus-visible:outline-2 focus-visible:outline-teal-300"
+          >
+            <Gamepad2 className="h-5 w-5" aria-hidden="true" />
+            Wordhop
+            <span className="ml-auto text-xs text-teal-300">Word game</span>
+          </button>
+        </div>
       </nav>
 
       {/* Bottom info footer */}
@@ -148,6 +171,35 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({ isOpen, onClose 
 
   return (
     <>
+      <dialog
+        ref={gameDialog}
+        aria-labelledby="wordhop-title"
+        onClose={() => setShowGame(false)}
+        className="fixed inset-0 m-auto h-dvh max-h-dvh w-full max-w-none overflow-hidden bg-slate-900 p-0 text-white backdrop:bg-slate-950/70 sm:h-[92dvh] sm:max-w-4xl sm:rounded-2xl"
+      >
+        <div className="flex h-full flex-col">
+          <div className="flex items-center gap-3 px-3 py-2 sm:px-5">
+            <div className="mr-auto">
+              <h2 id="wordhop-title" className="font-semibold">Wordhop</h2>
+              <p className="text-xs text-slate-300">Just for fun. No effect on BACE scores.</p>
+            </div>
+            <a href={wordhopUrl} target="_blank" rel="noopener noreferrer"
+              aria-label="Open Wordhop in a new tab"
+              className="flex items-center gap-2 rounded-lg p-2 text-sm text-teal-200 hover:bg-slate-800">
+              <ExternalLink className="h-5 w-5" aria-hidden="true" />
+              <span className="hidden sm:inline">Open in new tab</span>
+            </a>
+            <button type="button" onClick={() => gameDialog.current?.close()}
+              className="flex items-center gap-1 rounded-lg bg-slate-700 px-3 py-2 text-sm hover:bg-slate-600">
+              <X className="h-4 w-4" aria-hidden="true" /> Close
+            </button>
+          </div>
+          {showGame && (
+            <iframe title="Wordhop word ladder game" src={wordhopUrl}
+              referrerPolicy="no-referrer" className="min-h-0 w-full flex-1 border-0" />
+          )}
+        </div>
+      </dialog>
       {/* Desktop static sidebar */}
       <aside className="hidden md:flex md:flex-shrink-0 w-64 h-full">
         {sidebarContent}
