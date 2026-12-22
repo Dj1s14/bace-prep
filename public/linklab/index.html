@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LinkLab | BACE Prep</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#172c49;background:#f3f7fc;background-image:radial-gradient(#d2dfef .85px,transparent .85px);background-size:19px 19px;font:16px system-ui,sans-serif}main{max-width:705px;margin:auto;padding:clamp(12px,4vh,42px) 14px 28px}header,nav,footer,.row{display:flex;align-items:center;gap:10px}header{margin-bottom:22px}h1{font-size:32px;margin:0;letter-spacing:-1.6px}h1 span{color:#5960cb}header svg{width:43px;height:43px}button,select{background:white;border:1px solid #cad7e7;color:inherit;font:700 14px system-ui;padding:11px 14px;border-radius:12px;cursor:pointer;touch-action:manipulation}button:disabled{opacity:.52;cursor:default}button:focus-visible,select:focus-visible{outline:3px solid #ce6800;outline-offset:2px}button:not(:disabled):hover{border-color:#5656c1}button:not(:disabled):active{transform:translateY(2px)}.push{margin-left:auto}
+nav{background:#172c49;border-radius:17px;padding:14px 18px;color:white;justify-content:space-between}nav button{background:#304763;color:white;border:none}#mode{font-size:12px;letter-spacing:1.3px;color:#98f3d3;font-weight:800;text-transform:uppercase}#board{font-size:19px;font-weight:750;margin-top:2px}#lights{display:flex;gap:5px}#lights i{width:13px;height:13px;border:2px solid #92a6be;border-radius:5px}
+#note{text-align:center;min-height:48px;font-weight:600;display:grid;place-items:center;font-size:15px}#grid,#found{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.tile,.solved{height:clamp(67px,10vh,98px);border-radius:15px;box-shadow:0 3px 0 #cbd7e5;display:grid;place-content:center;min-width:0;overflow-wrap:anywhere}.tile{padding:3px;font-size:clamp(12px,2.6vw,18px);font-weight:720;letter-spacing:-.3px;transition:background .12s}.tile.long{font-size:clamp(11px,2.2vw,15px)}.tile[aria-pressed=true]{background:#5354c2;color:white;box-shadow:0 3px #343189;border-color:#4546ad}.tile.pair{outline:3px solid #e58a19;outline-offset:-4px}
+.solved{grid-column:1/-1;margin-bottom:0;text-align:center;padding:3px 6px;border:1px solid #14273c18;box-shadow:0 2px #152d481f;font-size:14px}.solved b{font-size:17px;margin-bottom:3px}#found:not(:empty){margin-bottom:10px}
+.row{margin:18px 0 12px;font-size:14px;font-weight:650;color:#475d76}footer{gap:8px}footer button{flex:auto}button.primary{background:#176052;color:white;border-color:#176052}#submit{flex:3}dialog{color:inherit;width:min(425px,94vw);border:0;border-radius:20px;padding:22px;max-height:90dvh;box-shadow:0 14px 48px #152d4833}dialog::backdrop{background:#10233999}h2{margin:0;font-size:22px}p{line-height:1.5}#choices{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:16px}#choices button{padding:12px 0}button.done{background:#c3f3de}button.current{border:2px solid #5354c2}select{width:100%}#finish{text-align:center;padding:14px;background:white;border-radius:15px}#finish p{margin:4px 0 10px}small{display:block;text-align:center;margin-top:20px;color:#526783} [hidden]{display:none!important}
+@media(max-width:540px){main{padding:12px 8px}header{margin-bottom:12px;gap:6px}h1{font-size:26px}header svg{width:34px}#grid,#found{gap:6px}#found:not(:empty){margin-bottom:6px}.tile{font-size:clamp(11px,3.3vw,16px);border-radius:10px;overflow-wrap:anywhere}.tile.long{font-size:clamp(10px,2.63vw,13px)}.solved{font-size:12px}.solved b{font-size:15px}nav{padding:10px}button{padding:11px 8px;font-size:13px}#note{font-size:14px}footer{gap:4px}#lights{display:grid;grid-template-columns:1fr 1fr}.row{font-size:13px}}
+@media(max-height:680px){main{padding-top:8px}header{margin-bottom:8px}.tile,.solved{height:60px}nav{padding:8px 12px}#note{min-height:38px}}
+</style>
+<main>
+<header><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#172c49"/><path d="M13 15L34 32M13 33L34 14" stroke="white" stroke-width="3"/><g fill="#86edd4"><circle cx="13" cy="15" r="6"/><circle cx="34" cy="32" r="6"/></g><g fill="#bdb3ff"><circle cx="13" cy="33" r="6"/><circle cx="34" cy="14" r="6"/></g></svg><h1>Link<span>Lab</span></h1>
+<button id="browse" class="push">Boards</button><button id="help">How to play</button></header>
+<nav><div><div id="mode"></div><div id="board"></div></div><div id="lights"></div><button id="next">Next board</button></nav>
+<div id="note" role="status"></div>
+<div id="found"></div><div id="grid"></div>
+<div id="play"><div class="row"><span id="selected"></span><span class="push" id="counts"></span></div>
+<footer><button id="shuffle">Shuffle</button><button id="clear">Clear</button><button id="hint">Hint</button><button id="submit" class="primary">Link four</button></footer></div>
+<div hidden id="finish"><h2 id="result"></h2><p id="summary"></p><button id="replay">Replay</button> <button class="primary" id="continue">Next board</button></div>
+<small id="progress"></small>
+</main><dialog id="pop" aria-labelledby="title"><header><h2 id="title"></h2><button class="push" id="close">Close</button></header><div id="body"></div></dialog>
+<script>
+const data=`Lab glassware:Beaker Flask Burette Vial|Parts of a tree:Root Bark Leaf Branch|Playing card ranks:Ace King Queen Jack|Words before “ball”:Base Foot Basket Snow
+DNA bases:Adenine Cytosine Guanine Thymine|Blood components:Plasma Platelets Red-cells White-cells|Bones in the arm or leg:Radius Ulna Femur Tibia|Microscope parts:Stage Eyepiece Objective Condenser
+Things you can draw:Curtains Breath Bath Crowd|Words before “light”:Neon Moon Flash Spot|Music genres:Jazz Blues Rock Country|Computer hardware:Mouse Keyboard Monitor Printer
+Words after “blood”:Bank Type Pressure Vessel|Things with keys:Piano Laptop Lock Map|Precious stones:Ruby Diamond Emerald Sapphire|Track and field events:Relay Hurdles Javelin Discus
+Heart valves:Mitral Tricuspid Aortic Pulmonary|Digestive organs:Stomach Liver Colon Pancreas|Parts of the eye:Retina Cornea Iris Lens|Regions of the spine:Cervical Thoracic Lumbar Sacral
+Things that can run:Nose Engine Faucet Software|Words before “house”:Tree Green Light Club|Birds of prey:Hawk Eagle Owl Falcon|Card games:Bridge Poker Rummy Solitaire
+Words before “cell”:Stem Nerve Fuel Solar|Parts of a book:Cover Spine Index Chapter|Tennis terms:Love Serve Deuce Volley|Ocean animals:Shark Dolphin Squid Whale
+Types of tissue:Muscle Nervous Epithelial Connective|Common units of length:Meter Inch Yard Mile|Amino acids:Glycine Valine Lysine Alanine|Cell structures:Nucleus Ribosome Vacuole Membrane
+Things you can break:Record Promise Habit Silence|Words after “rain”:Bow Coat Drop Fall|Kitchen utensils:Whisk Ladle Spatula Tongs|Basketball terms:Dunk Assist Rebound Layup
+Things with a face:Clock Coin Die Card|Body joints:Knee Elbow Ankle Wrist|Can follow “test”:Tube Flight Drive Pilot|Writing tools:Pen Pencil Chalk Marker
+Parts of a neuron:Axon Dendrite Soma Terminal|Hormones:Insulin Cortisol Glucagon Estrogen|Blood vessel types:Artery Vein Capillary Venule|Respiratory structures:Trachea Bronchus Alveolus Larynx
+Things that have a pitch:Voice Tent Roof Fastball|Words before “board”:Surf Skate Key Card|Styles of dance:Ballet Salsa Tango Tap|Shades of blue:Navy Azure Cobalt Teal
+Words after “brain”:Storm Freeze Wave Teaser|Lab protective gear:Goggles Gloves Apron Face-shield|Animal groups:Pack Flock Herd Swarm|Things you can fold:Paper Shirt Towel Flag
+Parts of a microscope:Ocular Stage Focus-knob Base|Chemical elements:Iron Sodium Carbon Zinc|Bones of the skull:Frontal Parietal Temporal Occipital|Units of mass:Gram Kilogram Ounce Pound
+Things that can be cast:Shadow Vote Spell Net|Words before “line”:Finish Punch Story Coast|Parts of a shoe:Lace Sole Heel Tongue|Percussion instruments:Drum Gong Cymbal Triangle
+Words after “heart”:Beat Burn Ache Break|Lab measuring tools:Balance Ruler Stopwatch Thermometer|Things that come in pairs:Socks Earrings Gloves Shoes|Planets:Mars Venus Saturn Neptune
+Stages of mitosis:Prophase Metaphase Anaphase Telophase|Classes of biomolecules:Proteins Lipids Carbs Nucleic-acids|Parts of the ear:Cochlea Eardrum Stapes Pinna|Types of teeth:Incisor Canine Molar Premolar
+Things you can crack:Code Egg Joke Case|Words before “time”:Lunch Bed Screen Half|Parts of a ship:Bow Stern Deck Hull|Weather events:Hail Tornado Blizzard Hurricane
+Things with a head:Hammer Nail Cabbage Coin|Words before “science”:Data Earth Food Computer|Medical imaging methods:Ultrasound MRI CT X-ray|Ways to travel on foot:March Stroll Hike Jog
+Major muscle groups:Quads Biceps Triceps Hamstrings|Parts of a flower:Petal Stamen Sepal Pistil|Types of joint movement:Flexion Extension Rotation Abduction|Electrolytes in blood:Sodium Chloride Calcium Potassium
+Things you can book:Room Ticket Table Appointment|Words after “fire”:Fly Fighter Place Works|Chess pieces:Pawn Bishop Knight Rook|Film genres:Comedy Horror Western Thriller
+Things with a core:Apple Planet Reactor Processor|Words before “room”:Class Waiting Emergency Living|Units of time:Second Minute Hour Week|Parts of a skeleton:Skull Pelvis Sternum Patella
+Types of white blood cell:Monocyte Neutrophil Basophil Lymphocyte|Plant cell structures:Cell-wall Chloroplast Vacuole Nucleus|Metric prefixes:Milli Micro Kilo Nano|Physical states of matter:Solid Liquid Gas Plasma
+Things you can catch:Cold Bus Ball Glimpse|Words after “water”:Fall Proof Melon Color|Kinds of musical scale:Major Minor Chromatic Pentatonic|Collective names for people:Choir Jury Crew Audience`
+const boards=data.split('\n').map(row=>row.split('|').map(g=>{const [name,list]=g.split(':');return {name,words:list.split(' ').map(x=>x.replaceAll('-',' '))}}))
+const $=id=>document.getElementById(id),colors=['#a7ebd5','#ffda92','#bbcfff','#e6c4fc'],modes=['Mixed','Biomedical','Everyday']
+const storageKey='bace.linklab.v1'
+let db={index:0,runs:{},best:{}},offline=false
+try{db=JSON.parse(localStorage.getItem(storageKey))||db}catch{offline=true}
+let index,groups,run,picks=[],filter='All'
+function save(){try{localStorage.setItem(storageKey,JSON.stringify(db))}catch{offline=true}}
+function mix(items){let a=[...items];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function start(i,replay=false){
+ index=db.index=i;groups=boards[i];picks=[]
+ if(replay||!db.runs[i])db.runs[i]={order:mix(groups.flatMap(g=>g.words)),found:[],wrong:[],hints:0,pair:[]}
+ run=db.runs[i];save();render()
+}
+function toggle(w){
+ if(picks.includes(w))picks=picks.filter(v=>v!==w)
+ else if(picks.length===4){$('note').textContent='Deselect a word to swap it out.';return}
+ else picks.push(w)
+ update()
+}
+function update(message=''){
+ const won=run.found.length===4
+ $('note').textContent=won?'All four links found!':message||(picks.length===4?'Ready? Select Link four.':'Choose four words that share a connection.')
+ for(let btn of $('grid').children){
+ btn.setAttribute('aria-pressed',String(picks.includes(btn.textContent)))
+ btn.classList.toggle('pair',run.pair.includes(btn.textContent))}
+ $('selected').textContent=picks.length+' / 4 selected'
+ $('counts').textContent='Misses '+run.wrong.length+'  ·  Hints '+run.hints
+ $('submit').disabled=picks.length!==4
+ $('clear').disabled=!picks.length
+}
+function render(message=''){
+ const won=run.found.length===4
+ $('mode').textContent=modes[index%3]
+ $('board').textContent='Board '+String(index+1).padStart(2,'0')+' / '+boards.length
+ $('lights').innerHTML=colors.map((c,i)=>'<i style="background:'+(i<run.found.length?c:'transparent')+'"></i>').join('')
+ $('lights').setAttribute('aria-label',run.found.length+' of 4 groups found')
+ $('found').innerHTML=run.found.map((n,i)=>'<div class="solved" style="background:'+colors[i]+'"><b>'+groups[n].name+'</b><span>'+groups[n].words.join(' · ')+'</span></div>').join('')
+ $('grid').replaceChildren()
+ for(let w of run.order){
+ const btn=document.createElement('button');btn.textContent=w;btn.className='tile'+(w.length>=9?' long':'');btn.onclick=()=>toggle(w);$('grid').append(btn)
+ }
+ $('play').hidden=won;$('finish').hidden=!won
+ if(won){
+ $('result').textContent=run.wrong.length+run.hints===0?'Perfect board!':'Board complete!'
+ $('summary').textContent='Misses '+run.wrong.length+' · Hints '+run.hints+ ' · Score '+Math.max(0,100-5*run.wrong.length-10*run.hints)+' · Best '+db.best[index]+'/100'
+ }
+ $('progress').textContent=Object.keys(db.best).length+' of '+boards.length+' boards solved'+(offline?' · Saving unavailable':' · Saved on this browser')
+ update(message)
+}
+function submit(){
+ if(picks.length!==4)return
+ let matches=groups.map(g=>picks.filter(w=>g.words.includes(w)).length)
+ let n=matches.indexOf(4)
+ if(n<0){
+ const id=[...picks].sort().join('|')
+ if(run.wrong.includes(id))return update('Already tried. Swap a word and try again.')
+ run.wrong.push(id);save()
+ return update(matches.includes(3)?'Three belong together. Swap one word.':'Try another link. You have unlimited attempts.')
+ }
+ run.found.push(n);run.order=run.order.filter(w=>!picks.includes(w))
+ if(picks.includes(run.pair[0]))run.pair=[]
+ picks=[]
+ if(run.found.length===4){
+ let score=Math.max(0,100-5*run.wrong.length-10*run.hints)
+ db.best[index]=Math.max(db.best[index]||0,score)
+ }
+ save();render('Linked! Find the next group.')
+}
+$('submit').onclick=submit
+$('clear').onclick=()=>{picks=[];update()}
+$('shuffle').onclick=()=>{run.order=mix(run.order);save();render()}
+$('hint').onclick=()=>{
+ if(!run.pair.length){
+ let remaining=groups.filter((g,n)=>!run.found.includes(n))
+ remaining.sort((a,b)=>b.words.filter(w=>picks.includes(w)).length-a.words.filter(w=>picks.includes(w)).length)
+ run.pair=mix(remaining[0].words).slice(0,2);run.hints++;save()
+ }
+ picks=[...run.pair];update(run.pair.join(' + ')+' belong together.')
+}
+function nextBoard(){let i=index;do{i=(i+1)%boards.length}while(i!==index&&filter!=='All'&&modes[i%3]!==filter);start(i)}
+$('next').onclick=$('continue').onclick=nextBoard
+$('replay').onclick=()=>start(index,true)
+$('close').onclick=()=>$('pop').close()
+$('help').onclick=()=>{
+ $('title').textContent='How to play'
+ $('body').innerHTML='<p>Find four groups of four. Select four tiles and press <b>Link four</b>. A correct group reveals the connection.</p><p>For example, <b>Spring, Summer, Fall, Winter</b> are seasons. A word might fit more than one idea, but every tile has one place on the board.</p><p>Start with 100 points. Each new wrong set costs 5. A hint selects two related words and costs 10. Repeating the same hint is free. You can keep playing until you solve the board.</p><p>Use Boards to choose a topic. Next board follows your filter. Game scores are separate from BACE grades.</p>'
+ $('pop').showModal()
+}
+$('browse').onclick=()=>{
+ $('title').textContent='Choose a board'
+ $('body').innerHTML='<select id="filter" aria-label="Topic">'+['All',...modes].map(m=>'<option>'+m+'</option>').join('')+'</select><div id="choices"></div><p>✓ Solved on this browser</p>'
+ function fill(){
+ $('choices').replaceChildren()
+ boards.forEach((_,i)=>{
+ if(filter!=='All'&&modes[i%3]!==filter)return
+ let btn=document.createElement('button'),done=i in db.best
+ btn.textContent=(done?'✓ ':'')+(i+1);btn.className=(done?'done ':'')+(index===i?'current':'')
+ btn.setAttribute('aria-label',modes[i%3]+' board '+(i+1)+(done?', solved':''))
+ btn.onclick=()=>{$('pop').close();start(i)}
+ $('choices').append(btn)
+ })
+ }
+ $('filter').value=filter;$('filter').onchange=()=>{filter=$('filter').value;fill()};fill();$('pop').showModal()
+}
+start(db.index)
+</script></html>
