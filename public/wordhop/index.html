@@ -1,0 +1,158 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><meta name="theme-color" content="#72cdf9"><meta name="description" content="Change one letter at a time across 2,000 word ladders. Play Wordhop free in your browser."><title>Wordhop • Word ladder game</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(#78cafa,#cff7ff 70%);color:#182e47;font: bold 16px system-ui,sans-serif;min-height:100svh;display:grid;align-items:center;justify-items:center;--ink:#182e47;--paper:#fffdf1}
+body>canvas{position:fixed;width:100%;height:100%;inset:0;z-index:-1;image-rendering:pixelated}
+main{width:min(540px,96vw);text-align:center;padding:20px 0 35px}
+header,.row,nav,#tiles,.keys,footer{display:flex;align-items:center;justify-content:center;gap:9px}
+header{justify-content:space-between;margin:0 5px 22px}
+h1{font:1000 clamp(33px,8vw,52px)/1 system-ui;letter-spacing:-.065em;margin:0;color:white;-webkit-text-stroke:6px var(--ink);paint-order:stroke fill;text-shadow:0 5px var(--ink);transform:rotate(-3deg)}h1 span{color:#ffdb56}
+button,section,dialog{color:inherit;font:inherit;background:var(--paper);border:3px solid var(--ink);border-radius:12px;box-shadow:0 4px var(--ink)}
+button{cursor:pointer;padding:8px 13px;display:inline-flex;align-items:center;justify-content:center;gap:7px;touch-action:manipulation}
+button:hover{filter:brightness(1.05)}button:active{transform:translateY(3px);box-shadow:0 1px var(--ink)}button:focus-visible{outline:3px solid #1355ff;outline-offset:4px}
+header button{width:41px;height:41px;padding:7px}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+section{padding:21px 18px 23px;border-radius:23px;box-shadow:0 6px var(--ink),inset 0 -7px #f1e6c7}
+nav{gap:18px;font-size:14px;letter-spacing:2px;text-transform:uppercase}
+nav button{padding:3px;border:0;box-shadow:none;background:none}
+.row{margin:13px 0 5px;gap:18px}
+.word{font:1000 clamp(24px,6.4vw,36px)/1.25 system-ui;letter-spacing:1px;text-transform:uppercase}
+small{font:800 12px system-ui;letter-spacing:1.7px;display:block;margin-bottom:3px}
+.row>svg{width:39px;height:35px;margin-top:19px}
+#goal{background:#ffdc64;border-radius:7px;padding:0 8px}
+#score{font-size:14px;margin:13px 0;color:#44596a}
+#chain{border-top:2px dashed #d6d6c9;padding-top:13px;font:800 17px monospace;text-transform:uppercase;overflow-wrap:anywhere;max-height:82px;overflow:auto}
+#chain:empty{padding-top:0}
+#tiles{margin:17px 0 12px;gap:7px}
+.tile{width:min(15vw,64px);height:min(16vw,68px);border:3px solid var(--ink);border-radius:11px;box-shadow:0 4px #192f46;background:white;display:grid;place-items:center;font:900 35px system-ui;text-transform:uppercase}
+.active{background:#e2f5ff;border-color:#2675ad;box-shadow:0 4px #2675ad}
+.active:after{content:'';width:45%;height:4px;background:#2675ad;align-self:end;margin-bottom:9px;border-radius:3px}
+#msg{font-size:15px;min-height:24px;margin:14px 0 11px}
+footer button{font-size:15px;padding:7px 13px;border-width:2px;box-shadow:0 3px var(--ink)}
+#hint{background:#ffe386}
+.keys{margin-top:9px;gap:5px}
+.keys button{height:clamp(43px,6.5vh,55px);padding:0;flex:0 0 calc((100% - 45px)/10);font-size:19px;font-weight:850;border-radius:9px;border-width:2.5px;background:white}
+#keyboard{margin-top:26px}
+.keys .special{flex-basis:calc(15% - 20px);background:#cdeafe}
+.keys .enter{font-size:14px;background:#8be478;flex-basis:calc(15% - 15px)}
+dialog{max-width:min(430px,92vw);max-height:80svh;padding:22px;text-align:center;border-radius:20px}
+dialog::backdrop{background:#12274480}dialog p{line-height:1.55;font-weight:500}h2{margin:0 0 12px}dialog button{margin:4px}a{color:inherit}
+@media(max-width:520px){section{padding:14px 8px 19px}.keys{gap:3px}.keys button{font-size:16px;flex-basis:calc((100% - 27px)/10);border-width:2px}.keys .enter{font-size:11px;flex-basis:16%}.keys .special:first-child{flex-basis:12%}.row{gap:9px}footer button{padding:7px 9px;font-size:14px}header{margin-bottom:16px}}
+@media(max-height:740px){main{padding:10px 0 20px}header{margin-bottom:13px}h1{font-size:34px}section{padding-top:10px;padding-bottom:16px}.row,#score,#msg,#tiles{margin:9px 0}#keyboard{margin-top:18px}.tile{height:51px;width:49px;font-size:27px}.keys button{height:41px}}
+
+#num{letter-spacing:1px;text-transform:uppercase;text-decoration:underline dotted;text-underline-offset:4px}
+#filters{display:flex;align-items:center;justify-content:space-evenly;gap:8px;flex-wrap:wrap;font-size:14px}
+select{font:inherit;padding:6px;color:inherit;border-radius:6px}
+#random{background:#ffe386;margin:14px auto}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));max-height:38svh;overflow:auto;padding:4px 0 9px;margin-bottom:9px}
+#list button{font-size:13px;text-transform:uppercase;padding:9px 3px;border-width:2px}
+#list .solved{background:#91e57e}
+#list [aria-current]{border-color:#176abc;background:#cdeafe}
+dialog:has(#list){width:430px;padding:16px}
+@media(max-width:410px){.word{font-size:6vw;letter-spacing:0}.row{gap:4px}.row>svg{width:26px}nav{gap:7px}#tiles{gap:4px}.tile{font-size:25px}#score{font-size:12px}}
+
+/* Pond palette and compact game board */
+body{background:linear-gradient(#69c5fa,#abe8ff 47%,#fff4c3 78%);--ink:#132e46;--paper:#fffef1;color:var(--ink);font-family:"Trebuchet MS",system-ui,sans-serif}
+main{width:min(520px,95vw);padding:18px 0 30px}
+header{margin:0 3px 18px}
+h1{display:flex;align-items:center;font-size:clamp(33px,9.3vw,54px);letter-spacing:-.058em;transform:rotate(-2deg);font-family:"Arial Black",system-ui,sans-serif}
+#mascot{width:clamp(39px,11vw,64px);height:auto;margin-right:10px;image-rendering:pixelated}
+header button{background:#fffef7;border-radius:14px}
+section{padding:12px clamp(10px,4vw,24px) 23px;box-shadow:0 6px var(--ink),inset 0 -7px #f2e6bd,0 14px 0 #23435821}
+nav{justify-content:space-between;border-bottom:2px dashed #d9d9c8;padding-bottom:9px}
+#num{font-size:13px;letter-spacing:1.6px;text-decoration:none;min-height:36px}
+#num:after{content:'';border:solid currentColor;border-width:0 2px 2px 0;padding:3px;transform:rotate(45deg);margin:-4px 0 0 4px}
+#prev,#next{width:38px;height:36px;background:#e2f4fb;border:2px solid;border-radius:11px;box-shadow:0 2px var(--ink)}
+.row{display:grid;grid-template-columns:1fr auto 1fr;gap:5px;margin:14px 0}
+.row>div{min-width:0}
+.row>svg{margin:18px 0 0;width:clamp(26px,8vw,38px)}
+.word{display:inline-block;font-size:clamp(20px,5.7vw,34px);letter-spacing:0;font-family:monospace;font-weight:900;padding:1px 7px;border-radius:9px}
+#goal{background:#ffdf62;box-shadow:0 3px #eda73c}
+#start{background:#cdf1ff;box-shadow:0 3px #8dd5ed}
+small{margin-bottom:6px;font-size:11px;color:#41586a}
+#score{display:flex;margin:16px 0;background:#f1f2df;border-radius:12px;padding:9px 0;font-size:clamp(12px,3vw,14px)}
+#score span{flex:1}#score span+span{border-left:2px solid #d6dac8}
+#score b{color:var(--ink);font-size:16px;margin-left:3px}
+#chain{border:0;padding:2px;line-height:1.65;max-height:62px}
+#chain:empty{display:none}mark{background:#baf395;color:inherit;border-radius:6px;padding:2px 5px}
+#tiles{margin:17px auto 13px;gap:clamp(4px,1.6vw,9px)}
+.tile{width:min(14vw,60px);min-width:0;height:clamp(44px,13.5vw,62px);font-size:clamp(24px,7vw,33px);box-shadow:0 3px var(--ink),inset 0 -5px #e8eff1}
+.tile.active{border-color:#116ca7;background:#e0f6ff;box-shadow:0 3px #116ca7}
+#msg{margin:12px auto;font-size:clamp(13px,3.45vw,15px);line-height:1.4}
+footer{gap:9px}
+footer button{min-height:40px;min-width:0;flex:1 1 0;max-width:124px;padding:5px 2px;font-size:clamp(13px,3.4vw,15px);gap:4px;background:white}
+footer svg{width:19px}
+#hint,#random{background:#ffdd62}
+#keyboard{margin-top:24px}
+.keys{gap:5px;margin-top:8px}
+.keys button{height:clamp(43px,6.2svh,54px);font-size:clamp(15px,4vw,20px);box-shadow:0 3px var(--ink),inset 0 -4px #132e4617;border-width:2px}
+.keys button:active{box-shadow:0 1px var(--ink)}
+.keys .enter{font-size:clamp(11px,3vw,15px)}
+dialog{overflow-wrap:anywhere}
+dialog::backdrop{backdrop-filter:blur(4px)}
+#close{background:#94ed80;min-width:110px}
+@media(max-width:520px){
+.keys{gap:3px}.keys button{border-radius:8px}
+h1{-webkit-text-stroke-width:4px;text-shadow:0 4px var(--ink)}
+header button{width:37px;height:37px;padding:5px}
+}
+@media(max-height:745px){
+main{padding:10px 0 16px}header{margin-bottom:12px}h1{font-size:34px}#mascot{width:40px}
+section{padding-top:8px;padding-bottom:16px}nav{padding-bottom:6px}
+.row,#score,#tiles,#msg{margin:9px 0}.tile{height:47px;width:47px}
+#keyboard{margin-top:17px}.keys button{height:40px}.keys{margin-top:7px}
+}
+@media(prefers-reduced-motion:no-preference){
+button{transition:transform .1s,filter .1s}
+dialog[open]{animation:rise .18s ease-out}
+@keyframes rise{from{transform:translateY(14px);opacity:0}}
+}
+
+/* Keep long words and keyboard controls inside the board. */
+.word{font-size:clamp(17px,5.1vw,32px);padding-inline:4px}
+#tiles{gap:clamp(3px,1vw,8px)}
+.tile{font-size:clamp(20px,6vw,33px)}
+#num{letter-spacing:1px;font-size:clamp(11px,3vw,13px)}
+nav{gap:4px}
+button:disabled{cursor:default;opacity:.55}
+dialog{max-height:92svh;width:min(425px,94vw);border-radius:24px;padding:20px;box-shadow:0 7px var(--ink),inset 0 -6px #ebe2bf}
+dialog::backdrop{background:#112f4a63;backdrop-filter:blur(5px)}
+dialog:has(.welcome){padding:0 20px 20px;overflow-x:hidden}
+dialog:has(.welcome) h2{font:1000 44px/1 system-ui;letter-spacing:-2px;color:white;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;text-shadow:0 4px var(--ink);background:linear-gradient(#79d1ff,#cfF4ff);padding:18px 0 10px;margin:0 -20px}
+.welcome{display:flex;align-items:center;justify-content:center;gap:16px;padding:8px 5px 18px;margin:0 -20px 16px;background:linear-gradient(#cff4ff 84%,#b5e976 84% 92%,#70c679 92%);border-bottom:3px solid;font-size:14px;line-height:1.55}
+.welcome strong{font-size:19px}
+#portrait,.frogs canvas{width:60px;height:auto;image-rendering:pixelated}
+.modes,.frogs,.links{display:grid;gap:11px}
+.modes button,.links button,.frogs button{margin:0}
+.modes button{justify-content:space-between;font-size:18px;padding:12px;background:#9be981}
+.modes small,.frogs small{margin:0;text-transform:uppercase;letter-spacing:.65px;color:inherit}
+#daily{background:#ffdd69}
+#endless{background:#b9e4ff}
+.pick{display:flex;align-items:center;justify-content:space-between;margin:20px 0 14px;gap:4px;font-size:14px}
+.pick select{min-width:0;color:inherit;background:white;border:2px solid;border-radius:9px}
+.links{grid-template-columns:repeat(3,1fr);gap:6px}
+.links button{font-size:13px;padding:9px 2px;background:white;border-width:2px}
+.tip{font-size:13px;margin:16px 0 6px}
+dialog:has(.welcome) #close{border:none;box-shadow:none;color:#21547a;text-decoration:underline;background:none;font-size:14px;margin:0}
+.frogs{grid-template-columns:1fr 1fr}
+.frogs button{flex-direction:column;background:#ddf6ff}
+.badge{border:1px solid #aabbbc;border-radius:12px;font-size:13px;padding:5px 8px;display:inline-block;margin:2px;color:#536574}
+.earned{background:#ffe892;border-color:#d7ac3d;color:var(--ink)}
+dialog:has(.frogs) #close{display:flex;margin:16px auto 4px}
+#list{max-height:33svh}
+@media(max-width:410px){
+ header button{width:32px;height:34px}header h1{font-size:8.2vw}
+ #mascot{width:9vw;margin-right:5px}
+ .welcome{font-size:12px;gap:8px}.welcome strong{font-size:16px}
+ .modes button{font-size:15px;padding:10px 7px}
+ .pick,.pick select,.links button{font-size:12px}
+ #msg{font-size:12px}
+}
+</style>
+<canvas aria-hidden=true></canvas>
+<main><header><h1><canvas id="mascot" width="16" height="14" aria-hidden="true"></canvas>Word<span>hop</span></h1><div class=keysTop style="display:flex;gap:9px"><button id=home aria-label="Home and game modes"><svg viewBox="0 0 24 24"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg></button><button id=stats aria-label="Choose a puzzle and view progress"></button><button id=help aria-label="How to play"></button></div></header>
+<section><nav><button id=prev aria-label="Previous puzzle"></button><button id=num title="Choose a puzzle"></button><button id=next aria-label="Next puzzle"></button></nav>
+<div class=row><div><small>START</small><div class=word id=start></div></div><svg viewBox="0 0 32 24"><path d="M2 12H29M21 4l8 8-8 8" stroke-width="3.5"/></svg><div><small>GOAL</small><div id=goal class=word></div></div></div>
+<div id=score><span>Moves <b id=moves>0</b></span><span>Shortest <b id=shortest></b></span><span>Best <b id=best></b></span></div><div id=chain></div><div id=tiles aria-label="Your next word"></div><div id=msg role=status></div>
+<footer><button id=undo></button><button id=reset></button><button id=hint></button></footer></section>
+<div id=keyboard></div></main><dialog id=popup></dialog>
+<script src="scene.js?v=2"></script><script src="words.js?v=2"></script><script src="puzzles.js?v=3"></script><script src="game.js?v=3"></script></html>

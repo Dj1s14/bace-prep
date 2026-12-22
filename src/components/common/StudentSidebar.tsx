@@ -34,7 +34,7 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({ isOpen, onClose 
 
   const gameDialog = React.useRef<HTMLDialogElement>(null);
   const [showGame, setShowGame] = React.useState(false);
-  const wordhopUrl = 'https://dj1s14.github.io/wordhop/';
+  const wordhopUrl = './wordhop/';
 
   const currentClass = classes.find((c) => c.id === currentStudent?.class_id);
   const studentName = currentStudent?.profile?.first_name
