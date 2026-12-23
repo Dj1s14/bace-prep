@@ -1,3 +1,4 @@
+import { LinkLabClassroom } from './LinkLabClassroom';
 import React from 'react';
 import {
   LayoutDashboard,
@@ -119,6 +120,7 @@ export const TeacherSidebar: React.FC<TeacherSidebarProps> = ({ isOpen, onClose 
             </button>
           );
         })}
+        <LinkLabClassroom />
       </nav>
 
       {/* Student Candidate Access for Faculty */}

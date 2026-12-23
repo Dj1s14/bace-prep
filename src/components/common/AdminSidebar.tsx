@@ -1,3 +1,4 @@
+import { LinkLabClassroom } from './LinkLabClassroom';
 import React from 'react';
 import {
   LayoutDashboard,
@@ -143,6 +144,7 @@ export const AdminSidebar: React.FC<AdminSidebarProps> = ({ isOpen, onClose }) =
           <GraduationCap className="w-4 h-4 text-blue-400" />
           <span>Switch to Student Portal</span>
         </button>
+        <LinkLabClassroom />
       </nav>
 
       {/* Supabase Status Footer */}
