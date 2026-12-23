@@ -31,16 +31,21 @@ dialog{width:min(570px,96vw);padding:18px}
 .tile{hyphens:auto;line-height:1.2}
 .solved{height:auto;min-height:clamp(67px,10vh,98px);padding:7px}
 @media(max-width:540px){#board{font-size:16px}#mode{font-size:11px}#details{font-size:12px}#choices{grid-template-columns:repeat(2,1fr)}.tile.long{font-size:clamp(11px,2.94vw,14px)}dialog{padding:12px}#browse,#help{font-size:12px;padding:9px 6px}.solved{min-height:62px}#note{font-size:13px}#next{font-size:12px}}
+#scenario,#clues{background:#fff;border-radius:10px;padding:10px 13px;margin-top:8px;font-size:14px;line-height:1.4;border-left:4px solid #6557bf}
+#clues{background:#e2f8ee;border-color:#177561}
+#level{margin:4px 0 12px;font-size:16px}#choices{max-height:44dvh;overflow:auto;padding:2px}
+#choices button{padding:10px 1px}#choices span{font-size:12px}
+#turnin{margin-bottom:6px}
 </style>
 <main>
 <header><svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#172c49"/><path d="M13 15L34 32M13 33L34 14" stroke="white" stroke-width="3"/><g fill="#86edd4"><circle cx="13" cy="15" r="6"/><circle cx="34" cy="32" r="6"/></g><g fill="#bdb3ff"><circle cx="13" cy="33" r="6"/><circle cx="34" cy="14" r="6"/></g></svg><h1>Link<span>Lab</span></h1>
 <button id="browse" class="push">Topics</button><button id="help">How to play</button></header>
 <nav><div><div id="mode"></div><div id="board"></div></div><div id="lights"></div><button id="next">Next board</button></nav><div id="details"><span id="position"></span><button id="copy">Copy board link</button></div>
-<div id="note" role="status"></div>
+<div hidden id="scenario"></div><div hidden id="clues"></div><div id="note" role="status"></div>
 <div id="found"></div><div id="grid"></div>
 <div id="play"><div class="row"><span id="selected"></span><span class="push" id="counts"></span></div>
 <footer><button id="shuffle">Shuffle</button><button id="clear">Clear</button><button id="hint">Hint</button><button id="submit" class="primary">Link four</button></footer></div>
-<div hidden id="finish"><h2 id="result"></h2><p id="summary"></p><button id="replay">Replay</button> <button class="primary" id="continue">Next board</button><details id="recall"><summary id="question"></summary><p id="answer"></p></details></div>
+<div hidden id="finish"><h2 id="result"></h2><p id="summary"></p><button id="replay">Replay</button> <button class="primary" id="continue">Next board</button><button hidden class="primary" id="turnin">Submit to class</button><details id="recall"><summary id="question"></summary><p id="answer"></p></details></div>
 <small id="progress"></small>
 </main><dialog id="pop" aria-labelledby="title"><header><h2 id="title"></h2><button class="push" id="close">Close</button></header><div id="body"></div></dialog>
 <script>
@@ -83,18 +88,58 @@ topics.forEach((t,i)=>{
   meta.push({course:t.course,topic:i,label:titles[i],type:['Focus 1','Focus 2','Review 1','Review 2'][n]})
  })
 })
-function series(c,t){return meta.flatMap((m,i)=>(c<0||m.course===c)&&(t<0||m.topic===t)?[i]:[])}
+courses.push('Medical terminology & abbreviations','Biomedical careers','Patient cases')
+short.push('Terms','Careers','Cases')
+const extra=[{"title":"Word parts","q":"How would you interpret bradycardia?","a":"Brady means slow and cardi refers to the heart. The word describes a slow heart rate.","course":6,"groups":[{"name":"Prefixes for quantity","words":["mono-","bi-","tri-","poly-"]},{"name":"Prefixes for position","words":["sub-","epi-","peri-","endo-"]},{"name":"Roots for body structures","words":["cardi/o","hepat/o","neur/o","oste/o"]},{"name":"Suffixes for procedures","words":["-ectomy","-otomy","-plasty","-scopy"]},{"name":"Word parts for time","words":["pre-","post-","ante-","chron/o"]},{"name":"Suffixes for conditions","words":["-itis","-osis","-algia","-emia"]},{"name":"Roots for colors","words":["cyan/o","erythr/o","leuk/o","melan/o"]},{"name":"Roots for health specialties","words":["dermat/o","ophthalm/o","ot/o","odont/o"]}]},{"title":"Chart abbreviations","q":"Why should an unfamiliar abbreviation be clarified?","a":"The same letters can have different meanings in different specialties.","course":6,"groups":[{"name":"Vital sign abbreviations","words":["BP","HR","RR","SpO₂"]},{"name":"Imaging abbreviations","words":["MRI","CT","PET","US"]},{"name":"Healthcare credentials","words":["RN","MD","DO","DPT"]},{"name":"Hospital units and departments","words":["ICU","ED","NICU","OR"]},{"name":"Laboratory panels or counts","words":["CBC","BMP","CMP","WBC"]},{"name":"Medical record sections or histories","words":["HPI","ROS","PMH","FH"]},{"name":"Clinical specialties","words":["ENT","OB/GYN","GI","Ortho"]},{"name":"Electrophysiology recordings","words":["ECG","EEG","EMG","EOG"]}]},{"title":"Systems vocabulary","q":"What do cystitis and dermatitis have in common?","a":"The ending -itis indicates inflammation. The roots identify different body sites.","course":6,"groups":[{"name":"Digestive roots","words":["gastr/o","enter/o","col/o","pancreat/o"]},{"name":"Urinary roots","words":["nephr/o","ureter/o","cyst/o","urethr/o"]},{"name":"Respiratory roots","words":["bronch/o","pneum/o","trache/o","laryng/o"]},{"name":"Musculoskeletal roots","words":["my/o","arthr/o","chondr/o","tendin/o"]},{"name":"Terms for inflammation","words":["Colitis","Dermatitis","Arthritis","Sinusitis"]},{"name":"Terms for surgical removal","words":["Colectomy","Gastrectomy","Nephrectomy","Appendectomy"]},{"name":"Terms for visual examination","words":["Endoscopy","Cystoscopy","Colonoscopy","Bronchoscopy"]},{"name":"Terms for pain","words":["Myalgia","Neuralgia","Arthralgia","Otalgia"]}]},{"title":"Clinical language","q":"What distinguishes a sign from a symptom?","a":"A sign can be observed or measured. A symptom describes what the person feels.","course":6,"groups":[{"name":"Patient reported sensations","words":["Nausea","Dizziness","Fatigue","Tingling"]},{"name":"Visible examination findings","words":["Bruising","Swelling","Rash","Redness"]},{"name":"Time course terms","words":["Acute","Chronic","Recurrent","Intermittent"]},{"name":"Body orientation terms","words":["Anterior","Posterior","Proximal","Distal"]},{"name":"Terms for elevated values","words":["Hypertension","Hyperglycemia","Hyperthermia","Hyperkalemia"]},{"name":"Terms for low values","words":["Hypotension","Hypoglycemia","Hypothermia","Hypokalemia"]},{"name":"Terms for a specialty or field","words":["Cardiology","Urology","Oncology","Hematology"]},{"name":"Terms for a specialist","words":["Internist","Neurologist","Dermatologist","Psychiatrist"]}]},{"title":"Hospital teams","q":"How do radiologists and radiologic technologists collaborate?","a":"Technologists acquire images and radiologists interpret them.","course":7,"groups":[{"name":"Physician specialties","words":["Surgeon","Hospitalist","Cardiologist","Radiologist"]},{"name":"Nursing roles","words":["Charge nurse","RN","LPN","Nurse educator"]},{"name":"Allied imaging staff","words":["Sonographer","MRI tech","CT tech","X-ray tech"]},{"name":"Hospital support roles","words":["Registrar","Porter","Interpreter","Scheduler"]},{"name":"Rehab team professions","words":["Physical therapist","OT","SLP","Rehab counselor"]},{"name":"Laboratory team roles","words":["Phlebotomist","Histotech","MLS","Cytologist"]},{"name":"Pharmacy work settings","words":["Retail","Hospital","Long-term care","Industry"]},{"name":"Care team discussions","words":["Handoff","Rounds","Case conference","Debrief"]}]},{"title":"Research careers","q":"Who evaluates whether a study has enough participants to address its question?","a":"A biostatistician can help estimate the sample size needed for a study.","course":7,"groups":[{"name":"Research specialties","words":["Geneticist","Chemist","Immunologist","Ecologist"]},{"name":"Clinical research staff","words":["Coordinator","Investigator","Trial monitor","Research nurse"]},{"name":"Data professions","words":["Biostatistician","Data analyst","Bioinformatician","Data engineer"]},{"name":"Research outputs","words":["Manuscript","Poster","Abstract","Dataset"]},{"name":"Grant budget categories","words":["Personnel","Supplies","Travel","Equipment"]},{"name":"Research workplaces","words":["University","Biotech firm","Government lab","Hospital"]},{"name":"Peer review participants","words":["Editor","Reviewer","Author","Publisher"]},{"name":"Research ethics responsibilities","words":["Consent","Privacy","Disclosure","Oversight"]}]},{"title":"Community health careers","q":"How can outreach workers and analysts work together?","a":"Outreach workers learn what residents need. Analysts examine patterns to help prioritize resources.","course":7,"groups":[{"name":"Community professions","words":["Health educator","Social worker","Outreach worker","Case manager"]},{"name":"Population data sources","words":["Census","Survey","Registry","Vital records"]},{"name":"Community partners","words":["School","Library","Food bank","Shelter"]},{"name":"Outreach formats","words":["Workshop","Podcast","Flyer","Town hall"]},{"name":"Environmental health work sites","words":["Factory","Water plant","Restaurant","Landfill"]},{"name":"Prevention program goals","words":["Awareness","Access","Screening","Participation"]},{"name":"Barriers to attendance","words":["Transportation","Cost","Scheduling","Childcare"]},{"name":"Program evaluation measures","words":["Reach","Retention","Satisfaction","Impact"]}]},{"title":"Engineering careers","q":"Why does a design team need input from the people using the device?","a":"Users can identify comfort, access and handling problems that technical tests miss.","course":7,"groups":[{"name":"Design team roles","words":["Engineer","Designer","Prosthetist","Clinician"]},{"name":"Prototype materials","words":["Foam","Plastic","Silicone","Aluminum"]},{"name":"Digital design tools","words":["CAD","Simulation","Rendering","3D modeling"]},{"name":"Product requirements","words":["Safety","Durability","Portability","Usability"]},{"name":"Wearable devices","words":["Fitness band","Smartwatch","Hearing aid","Activity patch"]},{"name":"Quality team roles","words":["Auditor","Inspector","QA manager","Validator"]},{"name":"Human factors measures","words":["Error rate","Task time","Comfort","Learnability"]},{"name":"Project constraints","words":["Budget","Deadline","Staffing","Space"]}]},{"title":"Case • The track meet","q":"Why compare measurements from before and after exercise?","a":"A baseline helps distinguish normal changes during activity from the athlete’s usual resting values.","story":"A runner records how breathing and heart rate change during a supervised fitness assessment. Sort the terms for the team’s report.","course":8,"groups":[{"name":"Vital signs","words":["Pulse","Respirations","Temperature","Blood pressure"]},{"name":"Running mechanics","words":["Stride","Cadence","Foot strike","Push-off"]},{"name":"Heart structures","words":["Atrium","Ventricle","Septum","Valve"]},{"name":"Airway structures","words":["Trachea","Bronchus","Larynx","Pharynx"]},{"name":"Muscles used in running","words":["Quadriceps","Hamstrings","Calves","Glutes"]},{"name":"Workout record fields","words":["Duration","Distance","Pace","Intensity"]},{"name":"Exercise test equipment","words":["Treadmill","Stopwatch","Ergometer","Chest strap"]},{"name":"Environmental conditions","words":["Humidity","Wind","Altitude","Heat"]}]},{"title":"Case • The hearing visit","q":"What is the purpose of an audiogram?","a":"It plots the softest sounds a person can detect at different frequencies.","story":"A musician reports difficulty following conversation in a crowded cafeteria. Organize the hearing team’s vocabulary.","course":8,"groups":[{"name":"Middle ear anatomy","words":["Malleus","Incus","Stapes","Eardrum"]},{"name":"Inner ear structures","words":["Cochlea","Vestibule","Hair cells","Semicircular canals"]},{"name":"Sound wave features","words":["Frequency","Amplitude","Period","Wavelength"]},{"name":"Communication supports","words":["Captions","Transcripts","Sign language","Lip reading"]},{"name":"Hearing professionals","words":["Audiologist","ENT physician","Hearing specialist","SLP"]},{"name":"Listening settings","words":["Cafeteria","Concert","Classroom","Studio"]},{"name":"Hearing technology","words":["Hearing aid","FM system","Cochlear implant","Loop system"]},{"name":"Hearing tests","words":["Audiometry","Tympanometry","OAE","ABR"]}]},{"title":"Case • A family history","q":"Can a pedigree alone confirm a genetic diagnosis?","a":"A pedigree can suggest a pattern of inheritance. It does not establish a diagnosis by itself.","story":"A family brings records from three generations to a genetics appointment. Help organize the information for a family tree.","course":8,"groups":[{"name":"Family relationships","words":["Sibling","Grandparent","Cousin","Aunt"]},{"name":"Pedigree symbols","words":["Circle","Square","Shading","Partner line"]},{"name":"Chromosome structures","words":["Centromere","Telomere","Short arm","Long arm"]},{"name":"Counseling principles","words":["Privacy","Choice","Respect","Consent"]},{"name":"Genetic vocabulary","words":["Allele","Genotype","Phenotype","Variant"]},{"name":"Information for the timeline","words":["Birth year","Diagnosis date","Age at onset","Age at death"]},{"name":"Examples of visible traits","words":["Hair texture","Freckles","Eye color","Earlobe shape"]},{"name":"Inheritance patterns","words":["AD","AR","X-linked","Mitochondrial"]}]},{"title":"Case • Recovery after a fall","q":"Why would the therapist repeat a measurement in the same way at each visit?","a":"Consistent measurement makes it easier to interpret changes over time.","story":"A patient recovering from a leg injury tracks mobility with a rehabilitation team. Organize the terms from the progress meeting.","course":8,"groups":[{"name":"Lower limb bones","words":["Femur","Tibia","Fibula","Patella"]},{"name":"Mobility aids","words":["Walker","Crutches","Cane","Wheelchair"]},{"name":"Joint movements","words":["Flexion","Extension","Abduction","Adduction"]},{"name":"Pain descriptions","words":["Aching","Sharp","Burning","Throbbing"]},{"name":"Clinical professions","words":["Physiatrist","Orthopedist","Nurse","Therapist"]},{"name":"Functional tasks","words":["Stairs","Transfers","Dressing","Walking"]},{"name":"Gait measures","words":["Speed","Cadence","Stride length","Step width"]},{"name":"Rehab goals","words":["Strength","Balance","Endurance","Independence"]}]}]
+const topicInfo=i=>i<40?topics[i]:extra[i-43]
+const levels=['Beginner','Intermediate','Advanced']
+meta.forEach(m=>m.level=1)
+extra.forEach(t=>titles.push(t.title))
+// Stable order keeps saved board numbers and class links compatible.
+function addPacks(i,total){
+ const t=topicInfo(i)
+ let sets=[]
+ for(let a=0;a<8;a++)for(let b=a+1;b<8;b++)for(let c=b+1;c<8;c++)for(let d=c+1;d<8;d++){
+ const pick=[a,b,c,d]
+ if(i<40&&['0123','4567','0246','1357'].includes(pick.join('')))continue
+ if(a!==0)continue
+ sets.push(pick)
+ }
+ let count=0
+ for(let k=0;count<total;k++){
+ const seed=sets[(k*13+i)%sets.length]
+ for(const ids of [seed,t.groups.map((_,n)=>n).filter(n=>!seed.includes(n))]){
+ let level=Math.floor(count/(total/3))
+ boards.push(ids.map(n=>t.groups[n]))
+ meta.push({course:t.course,topic:i,label:titles[i],type:'Practice '+(count+1),level})
+ count++
+ }
+ }
+}
+for(let i=0;i<40;i++)addPacks(i,18)
+extra.forEach((_,n)=>addPacks(43+n,12))
+const params=new URLSearchParams(location.search)
+const task=params.get('attempt')
+const locked=!!(task&&/^[a-f0-9-]{36}$/.test(task)&&window.parent!==window&&fromHash()!==null)
+const assignedBoard=locked?fromHash():null
+function masks(){
+ const all=groups.flatMap(g=>g.words).sort()
+ const mask=arr=>arr.reduce((s,w)=>s|(1<<all.indexOf(w)),0)
+ return [...run.found.map(n=>mask(groups[n].words)),...run.wrong.map(w=>mask(w.split('|')))]
+}
+
+function series(c,t,l=difficulty){return meta.flatMap((m,i)=>(c<0||m.course===c)&&(t<0||m.topic===t)&&(l<0||m.level===l)?[i]:[])}
 function boardHash(i){return '#board-'+(i+1)}
 function fromHash(){let n=Number(location.hash.match(/^#board-(\d+)$/)?.[1]);return Number.isInteger(n)&&n>0&&n<=boards.length?n-1:null}
 
-const storageKey='bace.linklab.v1'
+const storageKey=locked?'linklab.task.'+task:'bace.linklab.v1'
 let db={index:24,runs:{},best:{}},offline=false
 try{db=JSON.parse(localStorage.getItem(storageKey))||db}catch{offline=true}
-let index,groups,run,picks=[],course=db.course??-1,topic=db.topic??-1
+let index,groups,run,picks=[],course=db.course??-1,topic=db.topic??-1,difficulty=db.difficulty??-1
 function save(){try{localStorage.setItem(storageKey,JSON.stringify(db))}catch{offline=true}}
 function mix(items){let a=[...items];for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function start(i,replay=false){
- db.course=course;db.topic=topic
+ db.difficulty=difficulty;db.course=course;db.topic=topic
  if(location.hash&&fromHash()!==i)history.replaceState(null,'',boardHash(i))
  index=db.index=i;groups=boards[i];picks=[]
  if(replay||!db.runs[i])db.runs[i]={order:mix(groups.flatMap(g=>g.words)),found:[],wrong:[],hints:0,pair:[]}
@@ -119,10 +164,20 @@ function update(message=''){
 }
 function render(message=''){
  const won=run.found.length===4
- const m=meta[index],t=topics[m.topic]
- $('mode').textContent=short[m.course]+' · '+m.type+' · #'+(index+1)
+ const m=meta[index],t=topicInfo(m.topic)
+ $('mode').textContent=short[m.course]+' · '+levels[m.level]+' · #'+(index+1)
  $('board').textContent=m.label
  const ids=series(course,topic)
+ $('hint').hidden=m.level===2
+ $('scenario').hidden=!t?.story
+ $('scenario').textContent=t?.story||''
+ $('clues').hidden=m.level!==0
+ $('clues').textContent=m.level===0?'Find • '+groups.filter((_,n)=>!run.found.includes(n)).map(g=>g.name).join(' / '):''
+ if(won)$('clues').hidden=true
+ if(locked){
+ for(let id of ['browse','next','replay','continue','copy','progress'])$(id).hidden=true
+ $('turnin').hidden=!won
+ }
  $('position').textContent=(topic>=0?'Topic':course>=0?'Collection':'All boards')+' · '+(ids.indexOf(index)+1)+' of '+ids.length
  $('copy').textContent='Copy board link'
  $('recall').hidden=!t;$('recall').open=false
@@ -150,7 +205,7 @@ function submit(){
  const id=[...picks].sort().join('|')
  if(run.wrong.includes(id))return update('Already tried. Swap a word and try again.')
  run.wrong.push(id);save()
- return update(matches.includes(3)?'Three belong together. Swap one word.':'Try another link. You have unlimited attempts.')
+ return update(meta[index].level!==2&&matches.includes(3)?'Three belong together. Swap one word.':'Try another link. You have unlimited attempts.')
  }
  run.found.push(n);run.order=run.order.filter(w=>!picks.includes(w))
  if(picks.includes(run.pair[0]))run.pair=[]
@@ -165,7 +220,7 @@ $('submit').onclick=submit
 $('clear').onclick=()=>{picks=[];update()}
 $('shuffle').onclick=()=>{run.order=mix(run.order);save();render()}
 $('hint').onclick=()=>{
- if(!run.pair.length){
+ if(meta[index].level===2)return; if(!run.pair.length){
  let remaining=groups.filter((g,n)=>!run.found.includes(n))
  remaining.sort((a,b)=>b.words.filter(w=>picks.includes(w)).length-a.words.filter(w=>picks.includes(w)).length)
  run.pair=mix(remaining[0].words).slice(0,2);run.hints++;save()
@@ -175,7 +230,7 @@ $('hint').onclick=()=>{
 
 $('help').onclick=()=>{
  $('title').textContent='How to play'
- $('body').innerHTML='<p>Find four groups of four. Select four tiles and press <b>Link four</b>. A correct group reveals the connection.</p><p>For example, <b>Spring, Summer, Fall, Winter</b> are seasons. A word might fit more than one idea, but every tile has one place on the board.</p><p>Start with 100 points. Each new wrong set costs 5. A hint selects two related words and costs 10. Repeating the same hint is free. You can keep playing until you solve the board.</p><p>Use Topics to choose a course and a board. Each biomedical topic has two focus boards and two review boards. Course reviews mix in related topics. Select the question after solving to check your answer. Next board follows your selection. Copy board link shares the puzzle without your scores. Game scores are separate from BACE grades.</p>'
+ $('body').innerHTML='<p>Find four groups of four. Select four tiles and press <b>Link four</b>. A correct group reveals the connection.</p><p>For example, <b>Spring, Summer, Fall, Winter</b> are seasons. A word might fit more than one idea, but every tile has one place on the board.</p><p>Start with 100 points. Each new wrong set costs 5. A hint selects two related words and costs 10. Repeating the same hint is free. You can keep playing until you solve the board.</p><p>Use Topics to choose a course and a board. Beginner shows the group names. Intermediate lets you request hints. Advanced removes hints and near-miss clues. Practice boards remix groups from one topic. Course reviews may mix related topics. Select the question after solving to check your answer. Next board follows your selection. Copy board link shares the puzzle without your scores. Game scores are separate from BACE grades.</p>'
  $('pop').showModal()
 }
 function nextBoard(){
@@ -186,7 +241,7 @@ $('next').onclick=$('continue').onclick=nextBoard
 $('replay').onclick=()=>start(index,true)
 $('close').onclick=()=>$('pop').close()
 $('copy').onclick=async()=>{
- const url=location.href.split('#')[0]+boardHash(index)
+ const url=location.origin+location.pathname+boardHash(index)
  try{await navigator.clipboard.writeText(url);$('copy').textContent='Link copied'}
  catch{
  $('title').textContent='Share this board'
@@ -196,12 +251,12 @@ $('copy').onclick=async()=>{
 }
 $('browse').onclick=()=>{
  $('title').textContent='Choose a board'
- $('body').innerHTML='<label for="course">Course or collection</label><select id="course"></select><label for="topic">Topic</label><select id="topic"></select><p id="stats"></p><div id="choices"></div>'
- let c=course,t=topic
+ $('body').innerHTML='<label for="course">Course or collection</label><select id="course"></select><label for="topic">Topic</label><select id="topic"></select><p id="stats"></p><label for="level">Difficulty</label><select id="level"><option value="-1">Every level</option><option value="0">Beginner</option><option value="1">Intermediate</option><option value="2">Advanced</option></select><div id="choices"></div>'
+ let c=course,t=topic,l=difficulty
  function fill(){
- const ids=series(c,t)
+ const ids=series(c,t,l).sort((a,b)=>meta[a].topic-meta[b].topic||meta[a].level-meta[b].level||a-b)
  $('stats').textContent=ids.filter(i=>i in db.best).length+' of '+ids.length+' solved · Select a board to play'
- $('choices').replaceChildren()
+ $('choices').replaceChildren();$('choices').scrollTop=0;if(!ids.length)$('stats').textContent='No boards here. Try Every level.'
  let previous=-1
  for(const i of ids){
  let m=meta[i]
@@ -210,27 +265,31 @@ $('browse').onclick=()=>{
  $('choices').append(h);previous=m.topic
  }
  let btn=document.createElement('button'),done=i in db.best
- btn.innerHTML='<strong>'+(done?'✓ ':'')+'#'+(i+1)+'</strong><span>'+m.type+'</span><span>'+(done?'Best '+db.best[i]:db.runs[i]?.found.length?'In progress':'Play')+'</span>'
+ btn.innerHTML='<strong>'+(done?'✓ ':'')+'#'+(i+1)+'</strong><span>'+levels[m.level]+'</span><span>'+m.type+'</span><span>'+(done?'Best '+db.best[i]:db.runs[i]?.found.length?'In progress':'Play')+'</span>'
  btn.className=(done?'done ':'')+(index===i?'current':'')
  btn.setAttribute('aria-label',m.label+' '+m.type+' board '+(i+1)+(done?', best '+db.best[i]:''))
- btn.onclick=()=>{course=c;topic=t;$('pop').close();start(i)}
+ btn.onclick=()=>{difficulty=l;course=c;topic=t;$('pop').close();start(i)}
  $('choices').append(btn)
  }
  }
  function setTopics(){
- $('topic').innerHTML='<option value="-1">All topics</option>'+titles.map((name,i)=>c<0||c===(i<40?topics[i].course:5)?'<option value="'+i+'">'+name+'</option>':'').join('')
+ $('topic').innerHTML='<option value="-1">All topics</option>'+titles.map((name,i)=>c<0||c===(topicInfo(i)?.course??5)?'<option value="'+i+'">'+name+'</option>':'').join('')
  $('topic').value=t;fill()
  }
  $('course').innerHTML='<option value="-1">All collections</option>'+courses.map((name,i)=>'<option value="'+i+'">'+name+'</option>').join('')
  $('course').value=c
+ $('level').value=l;$('level').onchange=()=>{l=Number($('level').value);fill()}
  $('course').onchange=()=>{c=Number($('course').value);t=-1;setTopics()}
- $('topic').onchange=()=>{t=Number($('topic').value);if(t>=0){c=t>=40?5:topics[t].course;$('course').value=c}setTopics()}
+ $('topic').onchange=()=>{t=Number($('topic').value);if(t>=0){c=topicInfo(t)?.course??5;$('course').value=c}setTopics()}
  setTopics();$('pop').showModal()
 }
 function openBoard(){
- const n=fromHash()
- if(n!==null){course=meta[n].course;topic=meta[n].topic;start(n)}
+ const n=assignedBoard??fromHash()
+ if(n!==null){difficulty=-1;course=meta[n].course;topic=meta[n].topic;start(n)}
  else start(boards[db.index]?db.index:24)
+}
+$('turnin').onclick=()=>{
+ if(locked&&run.found.length===4)window.parent.postMessage({kind:'linklab-finish',task,board:index+1,masks:masks(),hints:run.hints},location.origin)
 }
 window.addEventListener('hashchange',openBoard)
 openBoard()

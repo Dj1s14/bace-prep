@@ -1,3 +1,4 @@
+import { LinkLabClassroom } from './LinkLabClassroom';
 import React from 'react';
 import {
   LayoutDashboard,
@@ -168,6 +169,7 @@ export const StudentSidebar: React.FC<StudentSidebarProps> = ({ isOpen, onClose 
             <span className="ml-auto text-xs text-violet-300">Group game</span>
           </button>
         </div>
+        {!isFacultyPreviewingStudent && <LinkLabClassroom />}
       </nav>
 
       {/* Bottom info footer */}
